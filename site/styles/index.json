@@ -1,0 +1,306 @@
+[
+ {
+  "id": "day",
+  "name": "Day",
+  "group": "core",
+  "style": "day.json",
+  "dark": false,
+  "swatch": {
+   "land": "#F1EFEA",
+   "water": "#A9C9E8",
+   "park": "#cfebcf",
+   "building": "#dcdad5",
+   "road": "#FFFFFF",
+   "major": "#F6DC9A",
+   "accent": "#0A84FF"
+  }
+ },
+ {
+  "id": "night",
+  "name": "Night",
+  "group": "core",
+  "style": "night.json",
+  "dark": true,
+  "swatch": {
+   "land": "#1E1F23",
+   "water": "#18283B",
+   "park": "#1d2a1d",
+   "building": "#292a2e",
+   "road": "#45484F",
+   "major": "#5C616A",
+   "accent": "#3E9BFF"
+  }
+ },
+ {
+  "id": "paper",
+  "name": "Paper",
+  "group": "core",
+  "style": "paper.json",
+  "dark": false,
+  "swatch": {
+   "land": "#FAFAF8",
+   "water": "#DCE3E9",
+   "park": "#e6f0e6",
+   "building": "#dfdfde",
+   "road": "#FFFFFF",
+   "major": "#FFFFFF",
+   "accent": "#E5484D"
+  }
+ },
+ {
+  "id": "graphite",
+  "name": "Graphite",
+  "group": "core",
+  "style": "graphite.json",
+  "dark": true,
+  "swatch": {
+   "land": "#121314",
+   "water": "#070809",
+   "park": "#171b17",
+   "building": "#1c1d1e",
+   "road": "#36383C",
+   "major": "#47494E",
+   "accent": "#FF375F"
+  }
+ },
+ {
+  "id": "sage",
+  "name": "Sage",
+  "group": "core",
+  "style": "sage.json",
+  "dark": false,
+  "swatch": {
+   "land": "#ECEEE4",
+   "water": "#B4CCCE",
+   "park": "#c8ebc8",
+   "building": "#d7d9cf",
+   "road": "#FBFBF7",
+   "major": "#FBFBF7",
+   "accent": "#F26B1D"
+  }
+ },
+ {
+  "id": "dusk",
+  "name": "Dusk",
+  "group": "core",
+  "style": "dusk.json",
+  "dark": true,
+  "swatch": {
+   "land": "#1A2232",
+   "water": "#0F1623",
+   "park": "#232c23",
+   "building": "#252d3e",
+   "road": "#3A4A67",
+   "major": "#4D6087",
+   "accent": "#FF6482"
+  }
+ },
+ {
+  "id": "plex",
+  "name": "Plex",
+  "group": "color",
+  "style": "plex.json",
+  "dark": false,
+  "swatch": {
+   "land": "#EEF0F2",
+   "water": "#BCCEDF",
+   "park": "#d6e9d6",
+   "building": "#d9dbdd",
+   "road": "#FFFFFF",
+   "major": "#FFFFFF",
+   "accent": "#0F62FE"
+  }
+ },
+ {
+  "id": "fjord",
+  "name": "Fjord",
+  "group": "color",
+  "style": "fjord.json",
+  "dark": false,
+  "swatch": {
+   "land": "#E3EAEA",
+   "water": "#6E9AB2",
+   "park": "#cde2cc",
+   "building": "#ced5d5",
+   "road": "#FFFFFF",
+   "major": "#FFFFFF",
+   "accent": "#E0457B"
+  }
+ },
+ {
+  "id": "concrete",
+  "name": "Concrete",
+  "group": "color",
+  "style": "concrete.json",
+  "dark": false,
+  "swatch": {
+   "land": "#CBCBC7",
+   "water": "#93A3AC",
+   "park": "#b6c2b6",
+   "building": "#b6b6b2",
+   "road": "#EDEDEA",
+   "major": "#FFFFFF",
+   "accent": "#FF4D00"
+  }
+ },
+ {
+  "id": "atlas",
+  "name": "Atlas",
+  "group": "color",
+  "style": "atlas.json",
+  "dark": false,
+  "swatch": {
+   "land": "#F3EEE3",
+   "water": "#9DC1CE",
+   "park": "#d2e9d1",
+   "building": "#d9d4c9",
+   "road": "#FFFFFF",
+   "major": "#F3CDA6",
+   "accent": "#1F5FAD"
+  }
+ },
+ {
+  "id": "ink",
+  "name": "Ink",
+  "group": "color",
+  "style": "ink.json",
+  "dark": true,
+  "swatch": {
+   "land": "#0F1A24",
+   "water": "#081118",
+   "park": "#182318",
+   "building": "#19252f",
+   "road": "#26364A",
+   "major": "#33485F",
+   "accent": "#FF7A59"
+  }
+ },
+ {
+  "id": "sand",
+  "name": "Sand",
+  "group": "color",
+  "style": "sand.json",
+  "dark": false,
+  "swatch": {
+   "land": "#EFE1CC",
+   "water": "#8FC6D2",
+   "park": "#c8ddc8",
+   "building": "#daccb7",
+   "road": "#FFFFFF",
+   "major": "#FFD9A6",
+   "accent": "#0E7C86"
+  }
+ },
+ {
+  "id": "blueprint",
+  "name": "Blueprint",
+  "group": "fun",
+  "style": "blueprint.json",
+  "dark": true,
+  "swatch": {
+   "land": "#1D4E89",
+   "water": "#15406F",
+   "park": "#23579A",
+   "building": "#2A5D98",
+   "road": "#CFE0F3",
+   "major": "#FFFFFF",
+   "accent": "#FFD23F"
+  }
+ },
+ {
+  "id": "treasure",
+  "name": "Treasure",
+  "group": "fun",
+  "style": "treasure.json",
+  "dark": false,
+  "swatch": {
+   "land": "#E9D7AE",
+   "water": "#8DB4AE",
+   "park": "#CDCB98",
+   "building": "#DCC59A",
+   "road": "#B08A5A",
+   "major": "#8C5A2B",
+   "accent": "#C0392B"
+  }
+ },
+ {
+  "id": "candy",
+  "name": "Candy",
+  "group": "fun",
+  "style": "candy.json",
+  "dark": false,
+  "swatch": {
+   "land": "#FCE4EC",
+   "water": "#B7E4F2",
+   "park": "#C6EFD5",
+   "building": "#F4C9DC",
+   "road": "#FFFFFF",
+   "major": "#FFD0E2",
+   "accent": "#7C4DFF"
+  }
+ },
+ {
+  "id": "arcade",
+  "name": "Arcade",
+  "group": "fun",
+  "style": "arcade.json",
+  "dark": true,
+  "swatch": {
+   "land": "#120B1F",
+   "water": "#07040E",
+   "park": "#1B1030",
+   "building": "#24153D",
+   "road": "#3B1F5E",
+   "major": "#FF2BD6",
+   "accent": "#2BF5FF"
+  }
+ },
+ {
+  "id": "mars",
+  "name": "Mars",
+  "group": "fun",
+  "style": "mars.json",
+  "dark": false,
+  "swatch": {
+   "land": "#B4532C",
+   "water": "#5C2412",
+   "park": "#A94C27",
+   "building": "#A44A26",
+   "road": "#D98760",
+   "major": "#F2A57C",
+   "accent": "#00E1FF"
+  }
+ },
+ {
+  "id": "winter",
+  "name": "Winter",
+  "group": "fun",
+  "style": "winter.json",
+  "dark": false,
+  "swatch": {
+   "land": "#F3F6FA",
+   "water": "#BBD7EE",
+   "park": "#E1ECEF",
+   "building": "#E4EAF1",
+   "road": "#FFFFFF",
+   "major": "#FFFFFF",
+   "accent": "#E5484D"
+  }
+ },
+ {
+  "id": "terminal",
+  "name": "Terminal",
+  "group": "fun",
+  "style": "terminal.json",
+  "dark": true,
+  "swatch": {
+   "land": "#000000",
+   "water": "#03160B",
+   "park": "#03140A",
+   "building": "#000000",
+   "road": "#0F4523",
+   "major": "#2BE06A",
+   "accent": "#9CFFBC"
+  }
+ }
+]
