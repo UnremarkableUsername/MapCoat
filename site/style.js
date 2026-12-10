@@ -165,6 +165,17 @@
   const deep = tone(p.text, { dL: luminance(p.road) > 0.18 ? -0.12 : 0.12 });
   p.roadInk ??= [p.text2, p.text, p.land, deep].find(c => onRoad(c) >= 4.5)
     || [p.text, p.land, deep].reduce((x, y) => (onRoad(y) > onRoad(x) ? y : x));
+  if (contrast(p.text3, p.land) < 4.5 && contrast(p.text, p.land) >= 4.5) {
+    let k = 1;
+    while (k < 100 && contrast(mix(p.text3, p.text, k / 100), p.land) < 4.5) k++;
+    p.text3 = mix(p.text3, p.text, k / 100);
+  }
+  if (contrast(p.waterLabel, p.water) < 4.5) {
+    const dir = luminance(p.water) > 0.179 ? -1 : 1;
+    let k = 1;
+    while (k < 100 && contrast(tone(p.waterLabel, { dL: dir * k / 100 }), p.water) < 4.5) k++;
+    p.waterLabel = tone(p.waterLabel, { dL: dir * k / 100 });
+  }
     const f = t.font || {};
     const R = [f.text || 'Noto Sans Regular'], B = [f.strong || 'Noto Sans Bold'];
     const k = t.roadScale ?? 1;
@@ -312,7 +323,7 @@
       } });
 
     add({ id: 'waterway-label', type: 'symbol', ...omt, 'source-layer': 'waterway', minzoom: 13,
-      layout: { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': R, 'text-size': 12, 'text-letter-spacing': 0.15 },
+      layout: { 'symbol-placement': 'line', 'text-pitch-alignment': 'viewport', 'text-field': NAME, 'text-font': R, 'text-size': 12, 'text-letter-spacing': 0.15 },
       paint: { 'text-color': p.waterLabel } });
     const notes = sb ? [] : Object.entries(t.note || {}).filter(([c]) => c !== 'me');
     const isClassOf = c => (c === 'ocean'
@@ -332,13 +343,13 @@
       paint: { 'text-color': p.waterLabel } });
     add({ id: 'water-label-line', type: 'symbol', ...omt, 'source-layer': 'water_name',
       filter: geom('LineString'),
-      layout: { 'symbol-placement': 'line', 'text-field': NAME, 'text-font': R, 'text-size': 12, 'text-letter-spacing': 0.15 },
+      layout: { 'symbol-placement': 'line', 'text-pitch-alignment': 'viewport', 'text-field': NAME, 'text-font': R, 'text-size': 12, 'text-letter-spacing': 0.15 },
       paint: { 'text-color': p.waterLabel } });
 
     add({ id: 'road-label', type: 'symbol', ...omt, 'source-layer': 'transportation_name', minzoom: 13,
       filter: isClass(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor']),
       layout: {
-        'symbol-placement': 'line', 'text-field': LOCAL, 'text-font': R, 'text-size': lin(13, 10, 18, 14),
+        'symbol-placement': 'line', 'text-pitch-alignment': 'viewport', 'text-field': LOCAL, 'text-font': R, 'text-size': lin(13, 10, 18, 14),
         'text-max-angle': 30, 'symbol-spacing': 320, 'text-padding': 2,
       },
       paint: { 'text-color': p.roadInk, 'text-halo-color': rgba(p.road, 0.95), 'text-halo-width': lin(13, 1.8, 17, 2.4) } });
@@ -348,7 +359,7 @@
         'text-field': NAME, 'text-font': R, 'text-size': 11, 'text-max-width': 8,
         'symbol-sort-key': rank, 'text-padding': 4,
       },
-      paint: { 'text-color': p.text3, ...halo } });
+      paint: { 'text-color': p.parkLabel ? ['match', sb ? ['get', 'leisure'] : cls, ['park', 'garden'], p.parkLabel, p.text3] : p.text3, ...halo } });
     const rank = sb ? poiPriority : ['coalesce', ['get', 'rank'], 99];
     const near = ['all', ['>=', ['zoom'], 16], ['<=', rank, sb ? poiRank - 3 : poiRank]];
     poi('poi', 15, sb ? near : ['any', ['==', cls, 'railway'], near]);
@@ -366,8 +377,8 @@
 
     place('place-quarter', ['suburb', 'quarter', 'neighbourhood'], { late: ['quarter', 'neighbourhood'], min: 12, max: 16, size: lin(12, 10, 15, 12), caps: 0.12, color: p.text3 });
     place('place-village', ['village', 'hamlet'], { min: 11, max: 16, size: 12, color: p.text2 });
-    place('place-town', ['town'], { min: 8, max: 15, size: lin(8, 11, 12, 14), caps: t.caps, color: p.text });
-    place('place-city', ['city'], { min: 3, max: 14, size: lin(3, 11, 6, 13, 9, 15, 12, 19), font: B, caps: t.caps, color: p.text });
+    place('place-town', ['town'], { min: 8, max: 15, size: lin(8, 11, 12, 14), caps: t.caps, color: p.placeInk ?? p.text });
+    place('place-city', ['city'], { min: 3, max: 14, size: lin(3, 11, 6, 13, 9, 15, 12, 19), font: B, caps: t.caps, color: p.placeInk ?? p.text });
     place('place-state', ['state'], { min: 4, max: 7, size: 10, caps: 0.15, color: p.text3, admin: 4 });
     place('place-country', ['country'], { min: 1, max: 7, size: lin(1, 10, 4, 12, 6, 14), caps: 0.18, color: p.text2, admin: 2 });
 

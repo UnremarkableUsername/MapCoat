@@ -1,4 +1,8 @@
 const MAP_THEMES = [
+  { id: 'linen', group: 'core', name: 'Linen', land: '#E7E7E4', water: '#98DCF8', road: '#F1F2EE', text: '#262728',
+    accent: '#0A84FF', green: 0.75, relief: 0.5, roadScale: 1, density: 0.5, buildings: '3d', sun: [210, 19], sunIntensity: 0.235,
+    palette: { park: '#BADE96', wood: '#BADE96', grass: '#BADE96', landuse: '#E7E7E4', building: '#E9E6DB', buildingTall: '#E9E6DB',
+      roadInk: '#262728', waterLabel: '#4492BB', text3: '#636566', parkLabel: '#3B734D' } },
   { id: 'day', group: 'core', name: 'Day', land: '#F1EFEA', water: '#A9C9E8', road: '#FFFFFF', major: '#F6DC9A', text: '#25272B',
     accent: '#0A84FF', green: 0.75, relief: 0.7, roadScale: 1, density: 0.5, buildings: '3d', sun: [210, 40] },
   { id: 'night', group: 'core', name: 'Night', land: '#1E1F23', water: '#18283B', road: '#45484F', major: '#5C616A', text: '#D6D9DE',
@@ -11,6 +15,14 @@ const MAP_THEMES = [
     accent: '#F26B1D', green: 1, relief: 1, roadScale: 0.95, density: 0.45, buildings: '3d', sun: [230, 35] },
   { id: 'dusk', group: 'core', name: 'Dusk', land: '#1A2232', water: '#0F1623', road: '#3A4A67', major: '#4D6087', text: '#C6D1E5',
     accent: '#FF6482', green: 0.25, relief: 0.6, roadScale: 1, density: 0.4, buildings: '3d', sun: [255, 62], sunIntensity: 0.35 },
+  { id: 'velvet', group: 'core', name: 'Velvet', land: '#384D64', water: '#1C3275', road: '#526176', text: '#D8E2F3',
+    accent: '#0A84FF', green: 0.75, relief: 0.5, roadScale: 1, density: 0.5, buildings: '3d', sun: [210, 28], sunIntensity: 0.275,
+    palette: { park: '#02615B', wood: '#02615B', grass: '#02615B', landuse: '#384D64', building: '#4C5774', buildingTall: '#4C5774',
+      roadInk: '#E6EFFF', waterLabel: '#B3D4FD', text3: '#D9E0EB', parkLabel: '#B0FDBD' } },
+  { id: 'oat', group: 'core', name: 'Oat', land: '#F1E8DA', water: '#7198B4', road: '#FFFDF9', major: '#CB6F4F', text: '#2D241E', accent: '#C45E3D', green: 0.5, relief: 0.6, roadScale: 1, density: 0.45, buildings: '3d', sun: [210, 40],
+    palette: { park: '#BFD9B2', wood: '#B2D0A9', grass: '#D4E2C7', text3: '#6C6158', building: '#DCCBB8', buildingTall: '#E1D1C1', waterLabel: '#1B394C' } },
+  { id: 'fog', group: 'core', name: 'Fog', land: '#DCE8F5', water: '#4B6682', road: '#FFFFFF', major: '#447BE4', text: '#1D2D4C', accent: '#2B61CC', green: 0.4, relief: 0.6, roadScale: 1, density: 0.45, buildings: '3d', sun: [220, 40],
+    palette: { park: '#BCDFD4', wood: '#AFD6CA', grass: '#CEE6DD', text3: '#546480', building: '#C2CEDA', buildingTall: '#CCD5E0', waterLabel: '#C9DAEB' } },
 
   { id: 'plex', group: 'color', name: 'Plex', land: '#EEF0F2', water: '#BCCEDF', road: '#FFFFFF', text: '#161A1F',
     accent: '#0F62FE', green: 0.45, relief: 0.5, roadScale: 1, density: 0.45, buildings: '3d', sun: [200, 40] },
@@ -24,6 +36,8 @@ const MAP_THEMES = [
     accent: '#FF7A59', green: 0.3, relief: 0.6, roadScale: 1, density: 0.4, buildings: '3d', sun: [210, 50], sunIntensity: 0.3 },
   { id: 'sand', group: 'color', name: 'Sand', land: '#EFE1CC', water: '#8FC6D2', road: '#FFFFFF', major: '#FFD9A6', text: '#3A2F28',
     accent: '#0E7C86', green: 0.5, relief: 0.8, roadScale: 1, density: 0.45, buildings: '3d', sun: [235, 35] },
+  { id: 'indigo', group: 'color', name: 'Indigo', land: '#1F283F', water: '#000627', road: '#4F4D62', major: '#F1AF57', text: '#E0E4F2', accent: '#F1AF57', green: 0.4, relief: 0.6, roadScale: 1, density: 0.45, buildings: '3d', sun: [200, 55], sunIntensity: 0.3,
+    palette: { park: '#0B4234', wood: '#0C4537', grass: '#19372D', text3: '#ABB0C5', building: '#333C55', buildingTall: '#3D4760', waterLabel: '#7088AB' } },
 
   { id: 'blueprint', group: 'fun', name: 'Blueprint', land: '#1D4E89', water: '#15406F', road: '#CFE0F3', major: '#FFFFFF', text: '#EAF2FB',
     accent: '#FFD23F', green: 0, relief: 0.3, roadScale: 0.55, density: 0.3, buildings: 'line', glassOpacity: 0.8, sunIntensity: 0.5, caps: 0.12, titleBlock: true,
@@ -40,7 +54,8 @@ const MAP_THEMES = [
     palette: { park: '#1B1030', wood: '#1B1030', building: '#24153D', buildingTall: '#3A2160', glow: '#FF2BD6' } },
   { id: 'mars', group: 'fun', name: 'Mars', land: '#B4532C', water: '#5C2412', road: '#D98760', major: '#F2A57C', text: '#1A0803',
     accent: '#00E1FF', green: 0, relief: 1, roadScale: 0.9, density: 0.3, buildings: 'print', sunIntensity: 0.65, caps: 0.1, arrival: 'dust', atmosphere: 0.5,
-    palette: { park: '#A94C27', wood: '#A04726', grass: '#AE4F2A', building: '#A44A26', buildingLine: '#8E3E1F', halo: '#C4643A', ice: '#E9D3C1' } },
+    palette: { park: '#A94C27', wood: '#A04726', grass: '#AE4F2A', building: '#A44A26', buildingLine: '#8E3E1F', halo: '#6E2A12', ice: '#E9D3C1',
+      placeInk: '#FFF6EE', text2: '#FFF4EA', text3: '#FFF4EA', roadInk: '#431c0c', waterLabel: '#F4CDB4' } },
   { id: 'winter', group: 'fun', name: 'Winter', land: '#F3F6FA', water: '#BBD7EE', road: '#FFFFFF', text: '#1E2B3A',
     accent: '#E5484D', green: 0.2, relief: 0.8, roadScale: 1, density: 0.4, buildings: '3d', sun: [200, 50], arrival: 'snow',
     palette: { park: '#E1ECEF', wood: '#D6E5E8', grass: '#E8F0F3', building: '#E4EAF1', buildingTall: '#F2F5F9' } },
@@ -49,6 +64,8 @@ const MAP_THEMES = [
     accent: '#9CFFBC', green: 0, relief: 0.25, roadScale: 0.85, density: 0.3, buildings: 'line', glassOpacity: 0.8, sunIntensity: 0.5, glow: 1, caps: 0.12,
     edges: { width: 0.8, alpha: 0.9, hidden: 0 },
     palette: { park: '#03140A', wood: '#03140A', grass: '#020F07', building: '#000000', buildingLine: '#1C7A3F', buildingGlass: '#2BC45F', iceGlobe: '#0A2E17', lowRoad: '#0F4523', glow: '#2BE06A', text2: '#33D468', text3: '#27A552' } },
+  { id: 'pop', group: 'fun', name: 'Pop', land: '#F5ECD7', water: '#1D84F5', road: '#FFFFFF', major: '#F82D89', text: '#26224A', accent: '#F82D89', green: 1, relief: 0.5, roadScale: 1, density: 0.5, buildings: '3d', sun: [210, 40],
+    palette: { park: '#9EEBC9', wood: '#8CE3BE', grass: '#B9F0D1', building: '#DDD1A5', buildingTall: '#E5DBB6', text3: '#51507B', waterLabel: '#E0F4FF' } },
 ];
 
 if (typeof module === 'object' && module.exports) module.exports = MAP_THEMES;

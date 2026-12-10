@@ -1,17 +1,19 @@
 # MapCoat
 
-19 map themes for MapLibre with 3D buildings, relief and a globe.
+25 map themes for MapLibre with 3D buildings, relief and a globe.
 
 Live map: https://unremarkableusername.github.io/MapCoat/
 
 <table>
-<tr><td width="33%" align="center"><img src="docs/day.jpg" width="100%" alt="Day"><br>Day</td><td width="33%" align="center"><img src="docs/night.jpg" width="100%" alt="Night"><br>Night</td><td width="33%" align="center"><img src="docs/paper.jpg" width="100%" alt="Paper"><br>Paper</td></tr>
-<tr><td width="33%" align="center"><img src="docs/graphite.jpg" width="100%" alt="Graphite"><br>Graphite</td><td width="33%" align="center"><img src="docs/sage.jpg" width="100%" alt="Sage"><br>Sage</td><td width="33%" align="center"><img src="docs/dusk.jpg" width="100%" alt="Dusk"><br>Dusk</td></tr>
-<tr><td width="33%" align="center"><img src="docs/plex.jpg" width="100%" alt="Plex"><br>Plex</td><td width="33%" align="center"><img src="docs/fjord.jpg" width="100%" alt="Fjord"><br>Fjord</td><td width="33%" align="center"><img src="docs/concrete.jpg" width="100%" alt="Concrete"><br>Concrete</td></tr>
-<tr><td width="33%" align="center"><img src="docs/atlas.jpg" width="100%" alt="Atlas"><br>Atlas</td><td width="33%" align="center"><img src="docs/ink.jpg" width="100%" alt="Ink"><br>Ink</td><td width="33%" align="center"><img src="docs/sand.jpg" width="100%" alt="Sand"><br>Sand</td></tr>
-<tr><td width="33%" align="center"><img src="docs/blueprint.jpg" width="100%" alt="Blueprint"><br>Blueprint</td><td width="33%" align="center"><img src="docs/treasure.jpg" width="100%" alt="Treasure"><br>Treasure</td><td width="33%" align="center"><img src="docs/candy.jpg" width="100%" alt="Candy"><br>Candy</td></tr>
-<tr><td width="33%" align="center"><img src="docs/arcade.jpg" width="100%" alt="Arcade"><br>Arcade</td><td width="33%" align="center"><img src="docs/mars.jpg" width="100%" alt="Mars"><br>Mars</td><td width="33%" align="center"><img src="docs/winter.jpg" width="100%" alt="Winter"><br>Winter</td></tr>
-<tr><td width="33%" align="center"><img src="docs/terminal.jpg" width="100%" alt="Terminal"><br>Terminal</td></tr>
+<tr><td width="33%" align="center"><img src="docs/linen.png" width="100%" alt="Linen"><br>Linen</td><td width="33%" align="center"><img src="docs/day.png" width="100%" alt="Day"><br>Day</td><td width="33%" align="center"><img src="docs/night.png" width="100%" alt="Night"><br>Night</td></tr>
+<tr><td width="33%" align="center"><img src="docs/paper.png" width="100%" alt="Paper"><br>Paper</td><td width="33%" align="center"><img src="docs/graphite.png" width="100%" alt="Graphite"><br>Graphite</td><td width="33%" align="center"><img src="docs/sage.png" width="100%" alt="Sage"><br>Sage</td></tr>
+<tr><td width="33%" align="center"><img src="docs/dusk.png" width="100%" alt="Dusk"><br>Dusk</td><td width="33%" align="center"><img src="docs/velvet.png" width="100%" alt="Velvet"><br>Velvet</td><td width="33%" align="center"><img src="docs/oat.png" width="100%" alt="Oat"><br>Oat</td></tr>
+<tr><td width="33%" align="center"><img src="docs/fog.png" width="100%" alt="Fog"><br>Fog</td><td width="33%" align="center"><img src="docs/plex.png" width="100%" alt="Plex"><br>Plex</td><td width="33%" align="center"><img src="docs/fjord.png" width="100%" alt="Fjord"><br>Fjord</td></tr>
+<tr><td width="33%" align="center"><img src="docs/concrete.png" width="100%" alt="Concrete"><br>Concrete</td><td width="33%" align="center"><img src="docs/atlas.png" width="100%" alt="Atlas"><br>Atlas</td><td width="33%" align="center"><img src="docs/ink.png" width="100%" alt="Ink"><br>Ink</td></tr>
+<tr><td width="33%" align="center"><img src="docs/sand.png" width="100%" alt="Sand"><br>Sand</td><td width="33%" align="center"><img src="docs/indigo.png" width="100%" alt="Indigo"><br>Indigo</td><td width="33%" align="center"><img src="docs/blueprint.png" width="100%" alt="Blueprint"><br>Blueprint</td></tr>
+<tr><td width="33%" align="center"><img src="docs/treasure.png" width="100%" alt="Treasure"><br>Treasure</td><td width="33%" align="center"><img src="docs/candy.png" width="100%" alt="Candy"><br>Candy</td><td width="33%" align="center"><img src="docs/arcade.png" width="100%" alt="Arcade"><br>Arcade</td></tr>
+<tr><td width="33%" align="center"><img src="docs/mars.png" width="100%" alt="Mars"><br>Mars</td><td width="33%" align="center"><img src="docs/winter.png" width="100%" alt="Winter"><br>Winter</td><td width="33%" align="center"><img src="docs/terminal.png" width="100%" alt="Terminal"><br>Terminal</td></tr>
+<tr><td width="33%" align="center"><img src="docs/pop.png" width="100%" alt="Pop"><br>Pop</td></tr>
 </table>
 
 ## Use
@@ -35,7 +37,7 @@ Replace `day` with any theme id, the theme name in lower case. The globe needs M
 - `site/styles/`: OpenMapTiles schema. Tiles and fonts from OpenFreeMap, relief from Mapzen Terrain Tiles. `index.json` lists every theme with its id, name, group (`core`, `color` or `fun`), dark flag and swatch colours.
 - `site/styles-telegram/`: Shortbread schema, for Telegram's offline maps. Tiles come from `packs://{z}/{x}/{y}` and glyphs from `glyphs://{fontstack}/{range}.pbf`, which the Telegram client serves. No relief.
 
-Both folders hold the same 19 themes:
+Both folders hold the same 25 themes:
 
 - Globe projection, with an atmosphere that fades out between z5 and z7.
 - 3D buildings from z14.2.

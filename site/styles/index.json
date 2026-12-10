@@ -1,5 +1,21 @@
 [
  {
+  "id": "linen",
+  "name": "Linen",
+  "group": "core",
+  "style": "linen.json",
+  "dark": false,
+  "swatch": {
+   "land": "#E7E7E4",
+   "water": "#98DCF8",
+   "park": "#BADE96",
+   "building": "#E9E6DB",
+   "road": "#F1F2EE",
+   "major": "#F1F2EE",
+   "accent": "#0A84FF"
+  }
+ },
+ {
   "id": "day",
   "name": "Day",
   "group": "core",
@@ -96,6 +112,54 @@
   }
  },
  {
+  "id": "velvet",
+  "name": "Velvet",
+  "group": "core",
+  "style": "velvet.json",
+  "dark": true,
+  "swatch": {
+   "land": "#384D64",
+   "water": "#1C3275",
+   "park": "#02615B",
+   "building": "#4C5774",
+   "road": "#526176",
+   "major": "#526176",
+   "accent": "#0A84FF"
+  }
+ },
+ {
+  "id": "oat",
+  "name": "Oat",
+  "group": "core",
+  "style": "oat.json",
+  "dark": false,
+  "swatch": {
+   "land": "#F1E8DA",
+   "water": "#7198B4",
+   "park": "#BFD9B2",
+   "building": "#DCCBB8",
+   "road": "#FFFDF9",
+   "major": "#CB6F4F",
+   "accent": "#C45E3D"
+  }
+ },
+ {
+  "id": "fog",
+  "name": "Fog",
+  "group": "core",
+  "style": "fog.json",
+  "dark": false,
+  "swatch": {
+   "land": "#DCE8F5",
+   "water": "#4B6682",
+   "park": "#BCDFD4",
+   "building": "#C2CEDA",
+   "road": "#FFFFFF",
+   "major": "#447BE4",
+   "accent": "#2B61CC"
+  }
+ },
+ {
   "id": "plex",
   "name": "Plex",
   "group": "color",
@@ -189,6 +253,22 @@
    "road": "#FFFFFF",
    "major": "#FFD9A6",
    "accent": "#0E7C86"
+  }
+ },
+ {
+  "id": "indigo",
+  "name": "Indigo",
+  "group": "color",
+  "style": "indigo.json",
+  "dark": true,
+  "swatch": {
+   "land": "#1F283F",
+   "water": "#000627",
+   "park": "#0B4234",
+   "building": "#333C55",
+   "road": "#4F4D62",
+   "major": "#F1AF57",
+   "accent": "#F1AF57"
   }
  },
  {
@@ -301,6 +381,22 @@
    "road": "#0F4523",
    "major": "#2BE06A",
    "accent": "#9CFFBC"
+  }
+ },
+ {
+  "id": "pop",
+  "name": "Pop",
+  "group": "fun",
+  "style": "pop.json",
+  "dark": false,
+  "swatch": {
+   "land": "#F5ECD7",
+   "water": "#1D84F5",
+   "park": "#9EEBC9",
+   "building": "#DDD1A5",
+   "road": "#FFFFFF",
+   "major": "#F82D89",
+   "accent": "#F82D89"
   }
  }
 ]
