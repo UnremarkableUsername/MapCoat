@@ -43,6 +43,8 @@ Both folders hold the same 25 themes:
 - 3D buildings from z14.2.
 - Vector tiles up to z14, overzoomed above.
 - Labels in English where OpenStreetMap has an English name. Street names stay local.
+- Street, river and canal names face the screen when the map is tilted, so distant ones stay readable.
+- Every label reaches 4.5:1 contrast against what it sits on.
 - Noto Sans Regular and Bold.
 
 Each style carries the attribution its sources require.
