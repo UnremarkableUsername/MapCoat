@@ -1619,6 +1619,7 @@
    "minzoom": 13,
    "layout": {
     "symbol-placement": "line",
+    "text-pitch-alignment": "viewport",
     "text-field": [
      "coalesce",
      [
@@ -1637,7 +1638,7 @@
     "text-letter-spacing": 0.15
    },
    "paint": {
-    "text-color": "#010000"
+    "text-color": "#F4CDB4"
    }
   },
   {
@@ -1745,7 +1746,7 @@
     ]
    },
    "paint": {
-    "text-color": "#010000"
+    "text-color": "#F4CDB4"
    }
   },
   {
@@ -1780,6 +1781,7 @@
    ],
    "layout": {
     "symbol-placement": "line",
+    "text-pitch-alignment": "viewport",
     "text-field": [
      "get",
      "name"
@@ -2318,8 +2320,8 @@
     "text-padding": 4
    },
    "paint": {
-    "text-color": "#5e2914",
-    "text-halo-color": "rgba(196,100,58,0.9)",
+    "text-color": "#FFF4EA",
+    "text-halo-color": "rgba(110,42,18,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
    }
@@ -2592,8 +2594,8 @@
     "text-padding": 4
    },
    "paint": {
-    "text-color": "#5e2914",
-    "text-halo-color": "rgba(196,100,58,0.9)",
+    "text-color": "#FFF4EA",
+    "text-halo-color": "rgba(110,42,18,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
    }
@@ -2692,8 +2694,8 @@
     "text-letter-spacing": 0.12
    },
    "paint": {
-    "text-color": "#5e2914",
-    "text-halo-color": "rgba(196,100,58,0.9)",
+    "text-color": "#FFF4EA",
+    "text-halo-color": "rgba(110,42,18,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
    }
@@ -2748,8 +2750,8 @@
     ]
    },
    "paint": {
-    "text-color": "#431c0c",
-    "text-halo-color": "rgba(196,100,58,0.9)",
+    "text-color": "#FFF4EA",
+    "text-halo-color": "rgba(110,42,18,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
    }
@@ -2817,8 +2819,8 @@
     "text-letter-spacing": 0.1
    },
    "paint": {
-    "text-color": "#1A0803",
-    "text-halo-color": "rgba(196,100,58,0.9)",
+    "text-color": "#FFF6EE",
+    "text-halo-color": "rgba(110,42,18,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
    }
@@ -2892,8 +2894,8 @@
     "text-letter-spacing": 0.1
    },
    "paint": {
-    "text-color": "#1A0803",
-    "text-halo-color": "rgba(196,100,58,0.9)",
+    "text-color": "#FFF6EE",
+    "text-halo-color": "rgba(110,42,18,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
    }
@@ -2945,8 +2947,8 @@
     "text-letter-spacing": 0.15
    },
    "paint": {
-    "text-color": "#5e2914",
-    "text-halo-color": "rgba(196,100,58,0.9)",
+    "text-color": "#FFF4EA",
+    "text-halo-color": "rgba(110,42,18,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
    }
@@ -3012,8 +3014,8 @@
     "text-letter-spacing": 0.18
    },
    "paint": {
-    "text-color": "#431c0c",
-    "text-halo-color": "rgba(196,100,58,0.9)",
+    "text-color": "#FFF4EA",
+    "text-halo-color": "rgba(110,42,18,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
    }

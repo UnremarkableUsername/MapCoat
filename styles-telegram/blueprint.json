@@ -1408,6 +1408,7 @@
    "minzoom": 13,
    "layout": {
     "symbol-placement": "line",
+    "text-pitch-alignment": "viewport",
     "text-field": [
      "coalesce",
      [
@@ -1426,7 +1427,7 @@
     "text-letter-spacing": 0.15
    },
    "paint": {
-    "text-color": "#5798e3"
+    "text-color": "#6caefb"
    }
   },
   {
@@ -1534,7 +1535,7 @@
     ]
    },
    "paint": {
-    "text-color": "#5798e3"
+    "text-color": "#6caefb"
    }
   },
   {
@@ -1569,6 +1570,7 @@
    ],
    "layout": {
     "symbol-placement": "line",
+    "text-pitch-alignment": "viewport",
     "text-field": [
      "get",
      "name"

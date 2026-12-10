@@ -1631,6 +1631,7 @@
    "minzoom": 13,
    "layout": {
     "symbol-placement": "line",
+    "text-pitch-alignment": "viewport",
     "text-field": [
      "coalesce",
      [
@@ -1649,7 +1650,7 @@
     "text-letter-spacing": 0.15
    },
    "paint": {
-    "text-color": "#366878"
+    "text-color": "#1e5161"
    }
   },
   {
@@ -1712,7 +1713,7 @@
     ]
    },
    "paint": {
-    "text-color": "#366878"
+    "text-color": "#1e5161"
    }
   },
   {
@@ -1734,6 +1735,7 @@
    ],
    "layout": {
     "symbol-placement": "line",
+    "text-pitch-alignment": "viewport",
     "text-field": [
      "coalesce",
      [
@@ -1752,7 +1754,7 @@
     "text-letter-spacing": 0.15
    },
    "paint": {
-    "text-color": "#366878"
+    "text-color": "#1e5161"
    }
   },
   {
@@ -1780,6 +1782,7 @@
    ],
    "layout": {
     "symbol-placement": "line",
+    "text-pitch-alignment": "viewport",
     "text-field": [
      "get",
      "name"
@@ -1889,7 +1892,7 @@
     "text-padding": 4
    },
    "paint": {
-    "text-color": "#847d76",
+    "text-color": "#726b64",
     "text-halo-color": "rgba(243,238,227,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
@@ -1957,7 +1960,7 @@
     "text-letter-spacing": 0.12
    },
    "paint": {
-    "text-color": "#847d76",
+    "text-color": "#726b64",
     "text-halo-color": "rgba(243,238,227,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
@@ -2196,7 +2199,7 @@
     "text-letter-spacing": 0.15
    },
    "paint": {
-    "text-color": "#847d76",
+    "text-color": "#726b64",
     "text-halo-color": "rgba(243,238,227,0.9)",
     "text-halo-width": 1.2,
     "text-halo-blur": 0.4
