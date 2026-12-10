@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MapCoat</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<style>
+@property --on{syntax:'<number>';inherits:true;initial-value:0}
+:root{--panel:#fff;--ink:#222;--sub:#777;--line:rgba(0,0,0,.08);--accent:#0a84ff;--space:#101418;--move:450ms;--ease:cubic-bezier(.65,0,.35,1);--ease-in:cubic-bezier(.32,0,.67,0);--ease-out:cubic-bezier(.33,1,.68,1);--sheet:240px;--cards:6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--space);font:15px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#map{position:fixed;inset:0;background:var(--space)}
+.places{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;overflow-x:auto;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;scrollbar-width:none}
+.places::-webkit-scrollbar,.themes::-webkit-scrollbar{display:none}
+.chip,.group,.theme,.locate{transition:--on var(--move) var(--ease)}
+.chip{flex:none;height:36px;padding:0 14px;border:0;border-radius:18px;background:color-mix(in srgb,var(--ink) calc(var(--on) * 100%),var(--panel));color:color-mix(in srgb,var(--panel) calc(var(--on) * 100%),var(--ink));font:inherit;font-weight:500;box-shadow:0 0 0 .5px var(--line),0 2px 10px rgba(0,0,0,.1);cursor:pointer}
+.chip[aria-pressed=true],.group[aria-selected=true],.theme[aria-pressed=true],.locate[aria-pressed=true]{--on:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;overflow:hidden;background:var(--panel);color:var(--ink);border-radius:22px 22px 0 0;padding:16px 0 calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 0 0 .5px var(--line),0 -6px 28px rgba(0,0,0,.12)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 20px 12px}
+.sheet h2{margin:0;font-size:13px;font-weight:600;color:var(--sub)}
+.groups{position:relative;display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--line)}
+.thumb{position:absolute;top:3px;left:0;height:30px;border-radius:9px;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.14);transition:transform var(--move) var(--ease),width var(--move) var(--ease)}
+.group{position:relative;height:30px;padding:0 14px;border:0;border-radius:9px;background:none;color:color-mix(in srgb,var(--ink) calc(var(--on) * 100%),var(--sub));font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.theme[hidden]{display:none}
+.fps{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 56px);padding:5px 9px;border-radius:9px;background:rgba(0,0,0,.62);color:#fff;font:12px/1.3 ui-monospace,Menlo,monospace}
+.themes{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:4px 20px}
+.theme{flex:none;width:96px;scroll-snap-align:start;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.theme svg{display:block;width:96px;height:72px;border-radius:14px;box-shadow:0 0 0 .5px var(--line)}
+.pick{position:absolute;left:0;top:0;border:2px solid var(--accent);border-radius:18px;pointer-events:none;transition:transform var(--move) var(--ease),width var(--move) var(--ease),height var(--move) var(--ease),opacity var(--move) var(--ease)}
+.theme span{display:block;margin-top:8px;font-size:13px;font-weight:500;color:color-mix(in srgb,var(--ink) calc(var(--on) * 100%),var(--sub))}
+.chip:focus-visible,.theme:focus-visible svg,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.credit{margin:12px 20px 0;font-size:11px;color:var(--sub)}
+.credit a{color:inherit;text-decoration:none}
+.ctrl{position:fixed;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(var(--sheet) + 12px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.pill,.compass{background:var(--panel);box-shadow:0 0 0 .5px var(--line),0 2px 10px rgba(0,0,0,.12)}
+.pill{display:flex;flex-direction:column;border-radius:14px}
+.btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.pill .btn+.btn{box-shadow:inset 0 .5px 0 var(--line)}
+.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.compass{border-radius:22px;transform:scale(.4);opacity:0;visibility:hidden;transition:transform var(--move) var(--ease),opacity var(--move) var(--ease),visibility 0s var(--move)}
+.compass.on{transform:none;opacity:1;visibility:visible;transition:transform var(--move) var(--ease),opacity var(--move) var(--ease)}
+.compass svg{width:26px;height:26px;stroke:none}
+.locate svg{stroke:var(--accent);fill:var(--accent);fill-opacity:var(--on)}
+@media(min-width:760px){
+  .head{display:grid;grid-template-columns:1fr auto 1fr}
+  .sheet{left:50%;right:auto;bottom:20px;width:min(max(560px,calc(var(--cards) * 108px + 28px)),calc(100vw - 40px));transform:translateX(-50%);border-radius:22px;padding-bottom:16px;transition:width var(--move) var(--ease)}
+}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translate(-50%,-8px);padding:8px 14px;border-radius:12px;background:var(--ink);color:var(--panel);font-size:13px;font-weight:500;opacity:0;transition:opacity var(--move) var(--ease),transform var(--move) var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.group{touch-action:manipulation}
+.plate{position:fixed;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(var(--sheet) + 12px);display:grid;grid-template-columns:auto auto;gap:1px;border:1px solid;font-size:11px;line-height:14px;letter-spacing:.04em;font-variant-numeric:tabular-nums;pointer-events:none;visibility:hidden;opacity:0}
+.plate>*{padding:4px 8px;background:var(--plate)}
+.plate b{grid-column:span 2;font-size:13px;letter-spacing:.08em}
+.plate .wide{grid-column:span 2}
+@media(min-width:1024px){.fps{top:calc(env(safe-area-inset-top) + 12px);height:36px;display:flex;align-items:center;padding:0 14px;border-radius:18px}}
+@media(min-width:1180px){.plate{left:20px;bottom:20px}}
+.arrival{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="map" role="application" aria-label="Map"></div>
+<nav class="places" id="places" aria-label="Place"></nav>
+<div class="ctrl" aria-label="Map controls">
+  <button class="btn compass" id="compass" aria-label="Face north and flatten"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2.5 16.4 13H9.6Z" fill="var(--ink)"/><path d="M9.6 13h6.8L13 23.5Z" fill="var(--sub)"/></svg></button>
+  <div class="pill">
+    <button class="btn" id="zoom-in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
+    <button class="btn" id="zoom-out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13"/></svg></button>
+    <button class="btn" id="tilt" aria-label="Tilt to 3D">3D</button>
+    <button class="btn locate" id="locate" aria-label="My location" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 4.5 4.2 11.1l7 1.7 1.7 7Z"/></svg></button>
+  </div>
+</div>
+<section class="sheet" aria-labelledby="sheet-title">
+  <div class="head"><h2 id="sheet-title">Map theme</h2><div class="groups" id="groups" role="tablist" aria-label="Theme group"></div></div>
+  <div class="themes" id="themes" role="group" aria-labelledby="sheet-title"></div>
+  <p class="credit">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · <a href="https://openfreemap.org">OpenFreeMap</a></p>
+</section>
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>
+<script src="style.js"></script>
+<script src="themes.js"></script>
+<script src="edges.js"></script>
+<script>
+{
+  const themes = window.MAP_THEMES;
+  const places = [
+    { id: 'nyc', name: 'New York', center: [-73.9840, 40.7560], zoom: 15, pitch: 58, bearing: 29, me: [-73.9855, 40.7580] },
+    { id: 'paris', name: 'Paris', center: [2.3300, 48.8595], zoom: 14.2, pitch: 45, bearing: 30, me: [2.3376, 48.8606] },
+    { id: 'spb', name: 'St Petersburg', center: [30.3150, 59.9400], zoom: 14.6, pitch: 45, bearing: 15, me: [30.3159, 59.9391] },
+    { id: 'moscow', name: 'Moscow', center: [37.6262, 55.7452], zoom: 15, pitch: 50, bearing: -20, me: [37.6283, 55.7431] },
+    { id: 'dubai', name: 'Dubai', center: [55.2760, 25.1960], zoom: 15, pitch: 55, bearing: -35, me: [55.2797, 25.1983] },
+    { id: 'tokyo', name: 'Tokyo', center: [139.7660, 35.6800], zoom: 14.8, pitch: 50, bearing: 0, me: [139.7671, 35.6812] },
+    { id: 'alps', name: 'Alps', center: [7.6586, 45.9763], zoom: 11.6, pitch: 35, bearing: 200 },
+    { id: 'earth', name: 'Earth', center: [45, 32], zoom: 1.7, pitch: 0, bearing: 0 },
+  ];
+  const me = { type: 'FeatureCollection', features: places.filter(p => p.me).map(p => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: p.me } })) };
+  const query = new URLSearchParams(location.search);
+  const still = query.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = {
+    get() { try { return localStorage.getItem('map-theme'); } catch { return null; } },
+    set(v) { try { localStorage.setItem('map-theme', v); } catch {} },
+  };
+  const byId = id => themes.find(t => t.id === id);
+  let theme = byId(location.hash.slice(1)) || byId(store.get()) || themes[0];
+  let place = places.find(p => p.id === query.get('p')) || places[0];
+  const view = (query.get('view') || '').split(',').map(Number);
+  if (view.length === 5 && view.every(Number.isFinite)) place = { ...place, id: 'view', center: [view[0], view[1]], zoom: view[2], pitch: view[3], bearing: view[4] };
+
+  const card = p => `<svg viewBox="0 0 96 72" aria-hidden="true">
+    <rect width="96" height="72" fill="${p.land}"/>
+    <rect x="60" y="5" width="31" height="20" rx="5" fill="${p.park}"/>
+    <g fill="${p.building}"><rect x="6" y="6" width="16" height="11" rx="2"/><rect x="26" y="6" width="12" height="11" rx="2"/><rect x="6" y="37" width="12" height="9" rx="2"/><rect x="58" y="34" width="15" height="8" rx="2"/></g>
+    <path d="M0 55C18 49 34 63 56 56S84 45 96 48V72H0Z" fill="${p.water}"/>
+    ${p.dark ? '' : `<path d="M-4 32L100 22" stroke="${p.casing}" stroke-width="7.5"/>`}
+    <path d="M-4 32L100 22" stroke="${p.major}" stroke-width="5.5"/>
+    <path d="M44 -4L50 76" stroke="${p.road}" stroke-width="3.5"/>
+    <circle cx="47.2" cy="28" r="5.5" fill="${p.accent}" stroke="#fff" stroke-width="2.2"/>
+  </svg>`;
+
+  const fromFile = query.has('static');
+  const schema = query.get('schema') === 'shortbread' ? 'shortbread' : undefined, SOURCE = schema || 'omt';
+  const release = { 'packs://': 'https://tiles.versatiles.org/tiles/osm-vector/', 'glyphs://': 'https://tiles.openfreemap.org/fonts/' };
+  const resolve = url => { const k = Object.keys(release).find(k => url.startsWith(k)); return k ? release[k] + url.slice(k.length) : url; };
+  const built = Object.fromEntries(themes.map(t => [t.id, window.buildMapStyle(t, { me, lang: 'en', fontGlyphs: `${location.origin}/fonts/{fontstack}/{range}.pbf`, schema })]));
+  const folder = schema ? 'styles-telegram' : 'styles';
+  if (schema) document.querySelector('.credit').innerHTML = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://versatiles.org">VersaTiles</a>';
+  const styleFor = id => (fromFile ? `${folder}/${id}.json` : built[id].style);
+  const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const groups = [{ id: 'core', name: 'Core' }, { id: 'color', name: 'Color' }, { id: 'fun', name: 'Fun' }];
+  document.getElementById('groups').innerHTML = groups.map(g =>
+    `<button class="group" role="tab" data-id="${g.id}" aria-selected="false">${esc(g.name)}</button>`).join('');
+  const cardOf = t =>
+    `<button class="theme" data-id="${t.id}" data-group="${t.group}" aria-pressed="false">${card(built[t.id].palette)}<span>${esc(t.name)}</span></button>`;
+  document.getElementById('themes').innerHTML = themes.map(cardOf).join('');
+  document.getElementById('places').innerHTML = places.map(p =>
+    `<button class="chip" data-id="${p.id}" aria-pressed="false">${esc(p.name)}</button>`).join('');
+
+  const MOVE = still ? 0 : built[themes[0].id].style.transition.duration;
+  const ease = t => (t <= 0 ? 0 : t >= 1 ? 1 : 4 * (t < 0.5 ? t ** 3 : 3 * (t - t * t) + t ** 3 - 0.75));
+  document.documentElement.style.setProperty('--move', `${MOVE}ms`);
+
+  maplibregl.setRTLTextPlugin(new URL('vendor/mapbox-gl-rtl-text.js', location.href).href, true);
+
+  window.__idle = false;
+  const map = new maplibregl.Map({
+    container: 'map', style: styleFor(theme.id), attributionControl: false, maxPitch: 70,
+    center: place.center, zoom: place.zoom, pitch: place.pitch, bearing: place.bearing,
+    transformRequest: query.has('requests') || schema ? url => {
+      url = resolve(url);
+      if (query.has('requests')) (window.__requests ||= []).push(url);
+      return { url };
+    } : undefined,
+  });
+  const sinks = new Set();
+  const record = (kind, value) => { for (const sink of sinks) sink[kind].push(value); };
+  let frameStart = 0;
+  const render = map._render;
+  if (typeof render === 'function') {
+    map._render = function (...args) {
+      const start = frameStart = performance.now();
+      const result = render.apply(this, args);
+      record('draws', performance.now() - start);
+      return result;
+    };
+  }
+  const edges = window.createMapEdges(map, { worker: 'edges-worker.js', move: MOVE, ease, clock: () => frameStart || performance.now(),
+    schema: fromFile ? undefined : schema });
+  let lastFrame = performance.now();
+  const tick = now => { record('frames', now - lastFrame); lastFrame = now; requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  const quantile = (list, q) => [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(q * list.length))] ?? 0;
+
+  const bench = query.has('bench');
+  map.on('idle', () => { if (!bench || window.__bench) window.__idle = true; });
+  if (bench) {
+    map.once('idle', () => {
+      const run = { frames: [], draws: [] };
+      sinks.add(run);
+      const start = performance.now();
+      map.easeTo({ bearing: map.getBearing() + 120, zoom: map.getZoom() - 1, duration: 6000, easing: t => t });
+      map.once('moveend', () => {
+        sinks.delete(run);
+        const ms = v => +v.toFixed(1);
+        window.__bench = {
+          fps: ms((run.frames.length * 1000) / (performance.now() - start)),
+          frameP95: ms(quantile(run.frames, 0.95)), frameMax: ms(Math.max(...run.frames)),
+          drawP50: ms(quantile(run.draws, 0.5)), drawP95: ms(quantile(run.draws, 0.95)), draws: run.draws.length,
+        };
+      });
+    });
+  }
+
+  const groupsEl = document.getElementById('groups'), strip = document.getElementById('themes');
+  const thumb = document.createElement('span');
+  thumb.className = 'thumb';
+  groupsEl.prepend(thumb);
+  let group = null, groupRun = 0, swapping = false;
+  const pick = document.createElement('span');
+  pick.className = 'pick';
+  strip.prepend(pick);
+  function placePick(animate) {
+    const b = strip.querySelector('.theme[aria-pressed=true]:not([hidden])');
+    if (!b) { pick.style.visibility = 'hidden'; pick.style.opacity = '0'; pick.style.transform = 'none'; return; }
+    const still = !animate || pick.style.visibility === 'hidden';
+    const svg = b.querySelector('svg').getBoundingClientRect();
+    if (still) pick.style.transition = 'none';
+    pick.style.width = `${svg.width + 8}px`;
+    pick.style.height = `${svg.height + 8}px`;
+    pick.style.transform = `translate(${b.offsetLeft - 4}px,${b.offsetTop - 4}px)`;
+    if (still) { pick.getBoundingClientRect(); pick.style.transition = ''; }
+    pick.style.visibility = 'visible';
+    pick.style.opacity = '1';
+  }
+  function placeThumb(animate) {
+    const b = groupsEl.querySelector('.group[aria-selected=true]');
+    if (!animate) thumb.style.transition = 'none';
+    thumb.style.width = `${b.offsetWidth}px`;
+    thumb.style.transform = `translateX(${b.offsetLeft}px)`;
+    if (!animate) { thumb.getBoundingClientRect(); thumb.style.transition = ''; }
+  }
+  async function showGroup(id, animate) {
+    if (id === group) return;
+    const order = groups.map(g => g.id), dir = Math.sign(order.indexOf(id) - order.indexOf(group)) || 1;
+    group = id;
+    countCards();
+    for (const b of document.querySelectorAll('.group')) b.setAttribute('aria-selected', String(b.dataset.id === id));
+    placeThumb(animate && MOVE);
+    const swap = () => {
+      for (const b of document.querySelectorAll('.theme')) b.hidden = b.dataset.group !== id;
+      strip.scrollLeft = 0;
+      strip.querySelector('.theme[aria-pressed=true]:not([hidden])')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      placePick(false);
+    };
+    if (!animate || !MOVE) return swap();
+    const run = ++groupRun, shift = 24;
+    swapping = true;
+    const out = strip.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * shift}px)`, opacity: 0 }],
+      { duration: MOVE / 2, easing: 'cubic-bezier(.32,0,.67,0)', fill: 'forwards' });
+    await out.finished.catch(() => {});
+    if (run !== groupRun) return;
+    swap();
+    swapping = false;
+    strip.animate([{ transform: `translateX(${dir * shift}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: MOVE / 2, easing: 'cubic-bezier(.33,1,.68,1)' });
+    out.cancel();
+  }
+
+  const root = document.documentElement.style;
+  const rgba = c => (typeof c === 'string' ? (n => [n >> 16, (n >> 8) & 255, n & 255, 1])(parseInt(c.slice(1), 16)) : c);
+  const chromeOf = p => ({ panel: rgba(p.panel), ink: rgba(p.text), sub: rgba(p.text3), accent: rgba(p.accent), space: rgba(p.space),
+    line: p.dark ? [255, 255, 255, 0.1] : [0, 0, 0, 0.08] });
+  let chrome = null, chromeMorph = null;
+  function setChrome(c) {
+    chrome = c;
+    for (const k in c) root.setProperty(`--${k}`, `rgba(${c[k].map((v, i) => (i < 3 ? Math.round(v) : +v.toFixed(3))).join(',')})`);
+  }
+  const plate = document.createElement('div');
+  plate.className = 'plate';
+  plate.setAttribute('aria-hidden', 'true');
+  plate.innerHTML = `<b>MapCoat</b><span></span><span>Sheet 1 of 1</span><span class="wide">${
+    new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>`;
+  document.body.append(plate);
+  let plateOn = 0;
+  function setPlate(v) {
+    plateOn = v;
+    plate.style.opacity = v;
+    plate.style.visibility = v ? 'visible' : 'hidden';
+  }
+  function paintScale() {
+    if (!theme.titleBlock) return;
+    const metres = (40075016.686 * Math.cos((map.getCenter().lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
+    const n = metres / (0.0254 / 96), k = 10 ** Math.floor(Math.log10(n));
+    const near = [1, 2, 2.5, 5, 10].map(s => s * k).reduce((a, b) => (Math.abs(Math.log(b / n)) < Math.abs(Math.log(a / n)) ? b : a));
+    plate.children[1].textContent = `Scale 1:${Math.round(near).toLocaleString('en-US')}`;
+  }
+  map.on('moveend', paintScale);
+
+  const SPRINKLES = ['#E0457B', '#7C4DFF', '#2EC4A0', '#F5A524', '#2A6FDB', '#FF8A3D'];
+  const ARRIVALS = {
+    snow: { fall: true, end: 5.6, rise: 0.5, floor: 0.5, thin: 0.9, drift: [0.14, 0.22], shade: '28,44,78',
+      veil: { rgb: '52,68,98', stops: [[0, 0.06], [0.5, 0.05], [1, 0.045]], in: 0.7, out: 1.6 }, layers: [
+        { prefill: true, count: 130, cross: [2.3, 1.95], r: [2.4, 2.9], blur: 0.42, alpha: [0.9, 1], sway: [2, 5], rgb: '255,255,255', shadow: [0.2, 0.4, 0.8] },
+        { count: 40, cross: [1.5, 1.25], r: [3.4, 4.2], blur: 0.45, alpha: [0.95, 1], sway: [4, 8], rgb: '255,255,255', shadow: [0.28, 0.4, 0.85] },
+        { count: 5, cross: [0.85, 0.75], r: [5.2, 6.2], blur: 0.55, alpha: [0.78, 0.84], sway: [7, 12], rgb: '255,255,255', shadow: [0.3, 0.42, 0.9] },
+      ] },
+    sprinkles: { fall: true, end: 3.9, rise: 0.5, floor: 0.6, thin: 0.4, drift: [0, 0.08], layers: [
+      { count: 32, cross: [1.4, 1.2], r: [8, 9.5], width: 2.4, alpha: 1, spin: [2, 5] },
+      { count: 18, cross: [0.95, 0.8], r: [9.5, 11.5], width: 3, alpha: 1, spin: [3, 7] },
+      { count: 4, cross: [0.56, 0.5], r: [10, 12], width: 3.4, alpha: 0.9, spin: [4, 9] },
+    ] },
+    dust: { fall: false, end: 3.4, stop: 2.4, thin: 0.4, drift: [0.05, 0.1], band: { share: 0.85, spread: 0.12 },
+      gusts: { at: [[0.3, 0.2], [1.15, 0.26], [1.9, 0.22]], floor: 0.1, haze: { rgb: '240,176,112', a: 0.16, w: 0.8, h: 0.42, cross: 0.85 } },
+      veil: { rgb: '138,60,24', stops: [[0, 0.24], [1, 0.1]], in: 0.8, out: 1.4 }, layers: [
+        { count: 260, cross: [0.95, 0.8], r: [0.7, 0.85], len: 18, alpha: [0.55, 0.85], sway: [1, 3], rgb: '240,168,98' },
+        { count: 90, cross: [0.72, 0.62], r: [0.95, 1.15], len: 32, alpha: [0.6, 0.9], sway: [2, 4], rgb: '246,184,116' },
+        { count: 10, cross: [0.52, 0.45], r: [1.4, 1.6], len: 48, alpha: [0.45, 0.65], sway: [3, 6], rgb: '250,200,140' },
+      ] },
+  };
+  let arrival = null;
+  function arrive(kind) {
+    arrival?.leave();
+    const spec = ARRIVALS[kind];
+    if (still || !spec) return;
+    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio, 3), END = spec.end, V = spec.veil;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'arrival';
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    map.getContainer().after(canvas);
+    const g = canvas.getContext('2d');
+    g.scale(dpr, dpr);
+    g.lineCap = 'round';
+    const rnd = ([a, b]) => a + Math.random() * (b - a), TAU = 2 * Math.PI;
+    const smooth = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x));
+    const veil = V && g.createLinearGradient(0, 0, 0, h);
+    if (V) {
+      for (const [at, a] of V.stops) veil.addColorStop(at, `rgba(${V.rgb},${a})`);
+    }
+    const G = spec.gusts, haze = G?.haze && document.createElement('canvas');
+    if (haze) {
+      haze.width = haze.height = 64;
+      const b = haze.getContext('2d'), f = b.createRadialGradient(32, 32, 0, 32, 32, 32);
+      for (let i = 0; i <= 8; i++) f.addColorStop(i / 8, `rgba(${G.haze.rgb},${i < 8 ? Math.exp(-0.5 * (i / 8 / 0.4) ** 2).toFixed(4) : 0})`);
+      b.fillStyle = f;
+      b.fillRect(0, 0, 64, 64);
+    }
+    const along = spec.fall ? h : w, across = spec.fall ? w : h, crowd = w * h / (390 * 844);
+    const dm = (spec.drift[0] + spec.drift[1]) / 2, tilt = spec.fall ? Math.atan2(1, dm) : Math.atan2(dm, 1);
+    const layers = spec.layers.map(L => {
+      let sprite = null, R = L.r[1] / 2 + L.width;
+      if (L.len) {
+        const sg = L.r[1] / 1.5, half = L.len / 2, e = half + 2.5 * sg, n = Math.ceil(e * dpr);
+        sprite = document.createElement('canvas');
+        sprite.width = sprite.height = 2 * n;
+        const b = sprite.getContext('2d'), ramp = b.createLinearGradient(-half, 0, e, 0), profile = b.createLinearGradient(0, -2.5 * sg, 0, 2.5 * sg);
+        const q = 2 * half / (half + e);
+        for (let i = 0; i <= 8; i++) ramp.addColorStop(q * i / 8, `rgba(${L.rgb},${((i / 8) ** 1.6).toFixed(4)})`);
+        ramp.addColorStop(q + (1 - q) * 0.4, `rgba(${L.rgb},0.4)`);
+        ramp.addColorStop(1, `rgba(${L.rgb},0)`);
+        for (let i = 0; i <= 16; i++) profile.addColorStop(i / 16, `rgba(0,0,0,${i % 16 ? Math.exp(-0.5 * ((i / 16 - 0.5) * 5) ** 2).toFixed(4) : 0})`);
+        b.setTransform(dpr, 0, 0, dpr, n, n);
+        b.rotate(tilt);
+        b.fillStyle = ramp;
+        b.fillRect(-half, -2.5 * sg, half + e, 5 * sg);
+        b.globalCompositeOperation = 'destination-in';
+        b.fillStyle = profile;
+        b.fillRect(-half, -2.5 * sg, half + e, 5 * sg);
+        R = n / dpr;
+      } else if (!L.width) {
+        const r = L.r[1], core = r * (1 - L.blur), sigma = r * L.blur / 1.18;
+        const [sa, off, soft] = L.shadow ?? [0], ss = sa ? Math.hypot(soft * r, core / 2) : 0, dx = 0.35 * off * r, dy = off * r;
+        const n = Math.ceil(Math.max(core + 2.5 * sigma, sa ? Math.hypot(dx, dy) + 2.5 * ss : 0) * dpr);
+        sprite = document.createElement('canvas');
+        sprite.width = sprite.height = 2 * n;
+        const b = sprite.getContext('2d');
+        const blob = (x, y, c, sg, rgb, a) => {
+          const e = c + 2.5 * sg, f = b.createRadialGradient(0, 0, 0, 0, 0, e);
+          for (let i = 0; i <= 16; i++) {
+            const d = (i / 16) * e;
+            f.addColorStop(i / 16, `rgba(${rgb},${i === 16 ? 0 : (a * (d < c ? 1 : Math.exp(-0.5 * ((d - c) / sg) ** 2))).toFixed(4)})`);
+          }
+          b.setTransform(dpr, 0, 0, dpr, n + x * dpr, n + y * dpr);
+          b.fillStyle = f;
+          b.fillRect(-e, -e, 2 * e, 2 * e);
+        };
+        if (sa) blob(dx, dy, 0, ss, spec.shade, sa);
+        blob(0, 0, core, sigma, L.rgb, 1);
+        R = n / dpr;
+      }
+      const mean = (L.cross[0] + L.cross[1]) / 2, spread = 1 + (spec.drift[1] * along) / across;
+      return { ...L, sprite, R, rate: (L.count * crowd * spread) / mean, stop: Math.min(END - L.cross[0], spec.stop ?? END), next: 0, q: Math.random(), live: [] };
+    });
+    const fastest = Math.min(...layers.map(L => L.cross[1]));
+    const gust = x => Math.max(...G.at.map(([c, sd]) => Math.exp(-0.5 * ((x - c) / sd) ** 2)));
+    const spawn = (L, t0, pre) => {
+      const u = Math.random(), gw = G ? gust(t0) : 1, cross = (L.cross[0] + (L.cross[1] - L.cross[0]) * u) * (1.25 - 0.25 * gw);
+      if (pre) t0 = -Math.random() * cross;
+      if (t0 + cross + 1 / 30 > END) return;
+      const k = (L.r[0] + (L.r[1] - L.r[0]) * u) / L.r[1], amp = L.sway ? rnd(L.sway) : 0, m = L.R * k + amp;
+      const v = (along + 2 * m) / cross, d = rnd(spec.drift), reach = d * (along + 2 * m);
+      const band = spec.band && Math.random() < spec.band.share, gauss = Math.random() + Math.random() + Math.random() - 1.5;
+      if (!band) L.q = (L.q + 0.6180339887) % 1;
+      L.live.push({ t0, k, m, v, d, amp, u0: -m - v / 30,
+        s0: band ? (across - reach) / 2 + 2 * gauss * spec.band.spread * across : -reach - m + L.q * (across + reach + 2 * m),
+        alpha: L.sprite ? rnd(L.alpha) * (0.55 + 0.45 * gw) : 0, kx: L.len ? (0.45 + 0.55 * gw) * rnd([0.75, 1]) : 1, fade: pre ? rnd([0, 0.5]) : -1, om: rnd([2.6, 4.4]), ph: rnd([0, TAU]),
+        c: Math.floor(Math.random() * SPRINKLES.length), a: rnd([0, TAU]), va: L.spin ? rnd(L.spin) * (u < 0.5 ? 1 : -1) : 0,
+        b: rnd([0, TAU]), vb: rnd([2, 6]) });
+    };
+    for (const L of layers) if (L.prefill) for (let i = Math.round(L.rate * (L.cross[0] + L.cross[1]) / 2); i > 0; i--) spawn(L, 0, true);
+    let start = null, t = 0, quit = null, frame = 0;
+    const self = arrival = {
+      done() { cancelAnimationFrame(frame); canvas.remove(); if (arrival === self) arrival = null; },
+      leave() { if (start === null) self.done(); else quit ??= t; },
+    };
+    const step = now => {
+      start ??= now;
+      t = (now - start) / 1000;
+      for (const L of layers) {
+        while (L.next <= t) {
+          const x = L.next, f = (L.prefill ? 1 : G ? G.floor + (1 - G.floor) * gust(x) : spec.floor + (1 - spec.floor) * smooth(x / spec.rise)) * smooth((L.stop - x) / spec.thin);
+          if (quit === null && Math.random() < f) spawn(L, x);
+          L.next += (0.5 + Math.random()) / L.rate;
+        }
+        L.live = L.live.filter(p => {
+          const s = t - p.t0;
+          p.u = p.u0 + p.v * s;
+          p.s = p.s0 + p.d * p.v * s + p.amp * Math.sin(p.ph + p.om * s);
+          return p.u <= along + p.m && p.s <= across + p.m;
+        });
+      }
+      if (t >= Math.min(quit ?? END, END - fastest) && layers.every(L => !L.live.length)) return self.done();
+      g.clearRect(0, 0, w, h);
+      const lift = V ? smooth(t / V.in) * smooth((END - 0.1 - t) / V.out) * (quit === null ? 1 : smooth((quit + 0.6 - t) / 0.6)) : 0;
+      if (lift > 0) {
+        g.globalAlpha = lift;
+        g.fillStyle = veil;
+        g.fillRect(0, 0, w, h);
+      }
+      if (haze && lift > 0) {
+        const hw = G.haze.w * w, hh = G.haze.h * h;
+        g.globalAlpha = G.haze.a * lift;
+        for (const [c] of G.at) {
+          const x = (t - c) * w / G.haze.cross;
+          if (x > -hw / 2 && x < w + hw / 2) g.drawImage(haze, x - hw / 2, h / 2 + dm * (x - w / 2) - hh / 2, hw, hh);
+        }
+      }
+      for (const L of layers) {
+        if (L.sprite) {
+          for (const p of L.live) {
+            const r = L.R * p.k;
+            g.globalAlpha = p.fade < 0 ? p.alpha : p.alpha * smooth((t - p.fade) / 0.4);
+            g.drawImage(L.sprite, (spec.fall ? p.s : p.u) - r * p.kx, (spec.fall ? p.u : p.s) - r, 2 * r * p.kx, 2 * r);
+          }
+          continue;
+        }
+        const pass = (width, alpha) => {
+          g.lineWidth = width;
+          g.globalAlpha = alpha;
+          SPRINKLES.forEach((colour, c) => {
+            g.strokeStyle = colour;
+            g.beginPath();
+            for (const p of L.live) {
+              if (p.c !== c) continue;
+              const s = t - p.t0, a = p.a + p.va * s, l = (L.r[1] * p.k / 2) * (0.8 + 0.2 * Math.abs(Math.cos(p.b + p.vb * s)));
+              g.moveTo(p.s - l * Math.cos(a), p.u - l * Math.sin(a));
+              g.lineTo(p.s + l * Math.cos(a), p.u + l * Math.sin(a));
+            }
+            g.stroke();
+          });
+        };
+        pass(L.width, L.alpha);
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  function paintChrome(animate) {
+    const p = built[theme.id].palette, to = chromeOf(p), show = theme.titleBlock ? 1 : 0;
+    edges.paint(theme.edges, p.buildingEdge, built[theme.id].style.layers.find(l => l.id === OVER).paint['fill-extrusion-opacity'], animate && MOVE && chrome);
+    root.colorScheme = p.dark ? 'dark' : 'light';
+    if (show) {
+      Object.assign(plate.style, { color: p.text, borderColor: p.buildingLine, background: p.buildingLine });
+      plate.style.setProperty('--plate', p.land);
+      paintScale();
+    }
+    if (animate && MOVE && chrome) chromeMorph = { from: chrome, to, begin: null, plate: [plateOn, show] };
+    else { chromeMorph = null; setChrome(to); setPlate(show); }
+    if (!swapping) placePick(animate && MOVE);
+  }
+  map.on('render', () => {
+    if (!chromeMorph) return;
+    const now = frameStart || performance.now();
+    chromeMorph.begin ??= now;
+    const k = ease((now - chromeMorph.begin) / MOVE), { from, to, plate: [a, b] } = chromeMorph;
+    setChrome(Object.fromEntries(Object.keys(to).map(n => [n, to[n].map((v, i) => from[n][i] + (v - from[n][i]) * k)])));
+    if (a !== b) setPlate(a + (b - a) * k);
+    if (k >= 1) {
+      chromeMorph = null;
+      arrive(theme.arrival);
+    } else map.triggerRepaint();
+  });
+  function paintPlaces() {
+    for (const b of document.querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.id === place.id));
+  }
+
+  const files = new Map();
+  const loadStyle = id => {
+    if (!fromFile) return built[id].style;
+    if (!files.has(id)) files.set(id, fetch(`${folder}/${id}.json`).then(r => r.json()));
+    return files.get(id);
+  };
+  const clear = v => (typeof v === 'string' ? (v[0] === '#' ? `rgba(${rgba(v).slice(0, 3)},0)` : v.replace(/,[^,]*\)$/, ',0)'))
+    : Array.isArray(v) && (v[0] === 'interpolate' || v[0] === 'step') ? v.map((x, i) => (i >= (v[0] === 'step' ? 2 : 4) && i % 2 === 0 ? clear(x) : x))
+    : v);
+  const colours = { line: ['line-color'], fill: ['fill-color', 'fill-outline-color'], symbol: ['text-color', 'text-halo-color'], circle: ['circle-color', 'circle-stroke-color'] };
+  function faded(l) {
+    const paint = { ...l.paint };
+    if (l.type === 'fill-extrusion') paint['fill-extrusion-opacity'] = 0;
+    for (const k of colours[l.type] || []) if (k in paint) paint[k] = clear(paint[k]);
+    return { ...l, paint };
+  }
+  const heirs = { minor: 'minor-dashed', service: 'minor-dashed', 'minor-dashed': 'minor' };
+  const half = l => ({ ...l, paint: { ...l.paint, 'line-color-transition': { duration: MOVE / 2, delay: 0 } } });
+  const handOver = (l, heir) => ({ ...l, paint: { ...l.paint, 'line-color': heir.paint['line-color'],
+    ...(!('line-dasharray' in l.paint) && { 'line-width': 0, 'line-width-transition': { duration: MOVE / 2, delay: MOVE / 2 } }) } });
+  const UNDER = 'building', OVER = 'building-3d';
+  const solidity = l => { const v = l?.paint['fill-extrusion-opacity']; return Array.isArray(v) ? v.at(-1) : v ?? 0; };
+  let morphRun = 0, cleanup = 0;
+  const pending = new Set();
+  const settled = run => new Promise(done => {
+    const start = performance.now();
+    const check = () => (run !== morphRun || map.isSourceLoaded(SOURCE) || performance.now() - start > 4000 ? done() : map.once('render', check));
+    map.once('render', check);
+  });
+  async function morph(id) {
+    const run = ++morphRun;
+    clearTimeout(cleanup);
+    const next = await loadStyle(id);
+    if (run !== morphRun) return;
+    if (!MOVE) {
+      map.setStyle({ ...next, transition: { duration: 0, delay: 0 } }, { diff: true });
+      return paintChrome(false);
+    }
+    const cur = map.getStyle(), now = Object.fromEntries(cur.layers.map(l => [l.id, l])), keep = new Set(next.layers.map(l => l.id));
+    const fresh = new Set(next.layers.filter(l => !now[l.id] || pending.has(l.id)).map(l => l.id));
+    const layers = [...next.layers];
+    let gone = [];
+    for (const l of cur.layers) {
+      if (!keep.has(l.id)) gone.push(l);
+      else if (gone.length) { layers.splice(layers.findIndex(x => x.id === l.id), 0, ...gone); gone = []; }
+    }
+    layers.push(...gone);
+    const frame = f => ({ ...next, transition: { duration: MOVE, delay: 0 }, layers: layers.map(f) });
+    const to = solidity(next.layers.find(l => l.id === OVER)), from = solidity(now[OVER]);
+    const covering = to > from && from > 0, uncovering = to < from;
+    if (fresh.size) {
+      for (const id of fresh) pending.add(id);
+      const held = frame(l => (!keep.has(l.id) ? l : fresh.has(l.id) ? faded(l) : { ...l, paint: now[l.id].paint }));
+      map.setStyle({ ...held, light: cur.light, sky: cur.sky }, { diff: true });
+      await settled(run);
+      if (run !== morphRun) return;
+      pending.clear();
+    }
+    paintChrome(true);
+    map.setStyle(frame(l => {
+      if (!keep.has(l.id)) return fresh.has(heirs[l.id]) ? handOver(l, layers.find(x => x.id === heirs[l.id])) : faded(l);
+      if (fresh.has(l.id) && Object.keys(heirs).some(k => heirs[k] === l.id && now[k] && !keep.has(k))) return half(l);
+      if (l.id === UNDER && covering) return { ...l, paint: { ...l.paint, 'fill-opacity-transition': { duration: MOVE, delay: MOVE } } };
+      if (l.id === UNDER && uncovering) return { ...l, paint: { ...l.paint, 'fill-opacity-transition': { duration: 0, delay: 0 } } };
+      return l;
+    }), { diff: true });
+    cleanup = setTimeout(() => run === morphRun && map.setStyle(next, { diff: true }), (covering ? 2 : 1) * MOVE + 150);
+  }
+  let shown = true, since = 0, base = null;
+  const reveal3D = () => {
+    const style = map.style, tiles = style?.tileManagers?.[SOURCE], layer = style?._layers?.[OVER];
+    if (!MOVE || !tiles || !layer) return;
+    const drawn = tiles.getRenderableIds().some(k => tiles.getTileByID(k)?.getBucket(layer));
+    if (shown && drawn) return;
+    const value = map.getPaintProperty(OVER, 'fill-extrusion-opacity');
+    if (value !== 0) {
+      base = value;
+      map.setPaintProperty(OVER, 'fill-extrusion-opacity-transition', { duration: 0, delay: 0 });
+      map.setPaintProperty(OVER, 'fill-extrusion-opacity', 0);
+    }
+    if (!drawn) { shown = false; since = 0; return; }
+    since ||= performance.now();
+    if (!map.isSourceLoaded(SOURCE) && performance.now() - since < MOVE / 3) return;
+    map.setPaintProperty(OVER, 'fill-extrusion-opacity-transition', { duration: MOVE, delay: 0 });
+    map.setPaintProperty(OVER, 'fill-extrusion-opacity', base);
+    shown = true;
+  };
+  map.on('render', reveal3D);
+  function setTheme(t) {
+    if (!t || t === theme) return;
+    theme = t;
+    window.__idle = false;
+    arrival?.leave();
+    for (const b of document.querySelectorAll('.theme')) b.setAttribute('aria-pressed', String(b.dataset.id === t.id));
+    if (t.group !== group) showGroup(t.group, true);
+    store.set(t.id);
+    if (location.hash.slice(1) !== t.id) history.replaceState(null, '', '#' + t.id);
+    morph(t.id);
+  }
+  function setPlace(p) {
+    place = p;
+    window.__idle = false;
+    map.flyTo({ center: p.center, zoom: p.zoom, pitch: p.pitch, bearing: p.bearing, duration: still ? 0 : 2600, essential: true });
+    paintPlaces();
+  }
+
+  document.getElementById('themes').addEventListener('click', e => {
+    const b = e.target.closest('.theme');
+    if (b) setTheme(byId(b.dataset.id));
+  });
+  document.getElementById('places').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (b) setPlace(places.find(p => p.id === b.dataset.id));
+  });
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  document.body.append(toast);
+  let toastTimer;
+  function say(text) {
+    toast.textContent = text;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('on'), 2600);
+  }
+
+  const here = { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [0, 0] } };
+  function locate(asked) {
+    if (!window.isSecureContext || !navigator.geolocation) {
+      if (asked) say('Location works only over HTTPS');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(pos => {
+      here.geometry.coordinates = [pos.coords.longitude, pos.coords.latitude];
+      located = true;
+      if (!me.features.includes(here)) me.features.push(here);
+      const show = () => map.getSource('me')?.setData(me);
+      map.loaded() ? show() : map.once('load', show);
+      setPlace({ id: 'here', center: here.geometry.coordinates, zoom: 15, pitch: 0, bearing: 0 });
+    }, err => {
+      if (asked) say(err.code === err.PERMISSION_DENIED ? 'Location access is off' : 'Location is unavailable');
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  }
+  if (!query.has('p') && !query.has('view')) locate(false);
+
+  const compass = document.getElementById('compass'), needle = compass.querySelector('svg');
+  const tilt = document.getElementById('tilt'), locateButton = document.getElementById('locate');
+  let located = false;
+  const camera = to => map.easeTo({ ...to, duration: MOVE, essential: true });
+  function paintCamera() {
+    const bearing = map.getBearing(), pitch = map.getPitch(), flat = pitch < 0.5;
+    needle.style.transform = `rotate(${-bearing}deg)`;
+    compass.classList.toggle('on', Math.abs(bearing) > 0.5 || !flat);
+    tilt.textContent = flat ? '3D' : '2D';
+    tilt.setAttribute('aria-label', flat ? 'Tilt to 3D' : 'Flatten to 2D');
+    const a = located && map.project(here.geometry.coordinates), b = located && map.project(map.getCenter());
+    locateButton.setAttribute('aria-pressed', String(located && Math.hypot(a.x - b.x, a.y - b.y) < 4));
+  }
+  map.on('move', paintCamera);
+  compass.addEventListener('click', () => camera({ bearing: 0, pitch: 0 }));
+  tilt.addEventListener('click', () => camera({ pitch: map.getPitch() >= 0.5 ? 0 : place.pitch || 55 }));
+  document.getElementById('zoom-in').addEventListener('click', () => camera({ zoom: map.getZoom() + 1 }));
+  document.getElementById('zoom-out').addEventListener('click', () => camera({ zoom: map.getZoom() - 1 }));
+  locateButton.addEventListener('click', () => locate(true));
+  const sheet = document.querySelector('.sheet');
+  const fitControls = () => root.setProperty('--sheet', `${Math.round(innerHeight - sheet.getBoundingClientRect().top)}px`);
+  new ResizeObserver(fitControls).observe(sheet);
+  addEventListener('resize', fitControls);
+  addEventListener('hashchange', () => setTheme(byId(location.hash.slice(1))));
+
+  if (!still) {
+    const pulse = now => {
+      const k = (now % 2200) / 2200;
+      if (map.getLayer('me-pulse')) {
+        map.setPaintProperty('me-pulse', 'circle-radius', 9 + 22 * k);
+        map.setPaintProperty('me-pulse', 'circle-opacity', 0.32 * (1 - k));
+      }
+      requestAnimationFrame(pulse);
+    };
+    map.once('load', () => requestAnimationFrame(pulse));
+  }
+
+  function countCards() {
+    if (group) root.setProperty('--cards', strip.querySelectorAll(`.theme[data-group="${group}"]`).length);
+  }
+  groupsEl.addEventListener('click', e => {
+    const b = e.target.closest('.group');
+    if (b) showGroup(b.dataset.id, true);
+  });
+
+  if (!query.has('nofps')) {
+    const badge = document.createElement('div');
+    badge.className = 'fps';
+    document.body.append(badge);
+    let window1s = { frames: [], draws: [] };
+    sinks.add(window1s);
+    setInterval(() => {
+      const b = window.__bench;
+      if (b) { badge.textContent = `flight ${b.fps} fps · draw ${b.drawP50} / ${b.drawP95} ms · max ${Math.round(b.frameMax)} ms`; return; }
+      const { frames, draws } = window1s;
+      sinks.delete(window1s);
+      window1s = { frames: [], draws: [] };
+      sinks.add(window1s);
+      const span = frames.reduce((a, b) => a + b, 0);
+      const fps = span ? Math.round((frames.length * 1000) / span) : 0;
+      const draw = draws.length ? `draw ${quantile(draws, 0.5).toFixed(1)} ms` : 'idle';
+      badge.textContent = `${fps} fps · ${draw} · max ${Math.round(Math.max(0, ...frames))} ms`;
+    }, 1000);
+  }
+
+  for (const b of document.querySelectorAll('.theme')) b.setAttribute('aria-pressed', String(b.dataset.id === theme.id));
+  showGroup(theme.group, false);
+  paintChrome(false);
+  paintPlaces();
+  paintCamera();
+  map.once('load', () => arrive(theme.arrival));
+  fitControls();
+  window.__map = map;
+  window.__edges = edges.stats;
+}
+</script>
+</body>
+</html>
